@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "id": "tomv.network-rate",
+  "name": "Network Rate",
+  "description": "Live RX/TX rate in the bar (fixed width) with a popup ranking your top network-consuming apps.",
+  "version": "1.0.0",
+  "author": "OverStyleFR",
+  "license": "MIT",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Network Rate",
+    "description": "Live RX/TX rate with a fixed-width bar label and a popup listing the top network-consuming apps.",
+    "category": "Network",
+    "aliases": [
+      "network-rate",
+      "net-rate"
+    ],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 1,
+      "horizontalMargin": 2,
+      "fixedWidth": 0,
+      "topAppsCount": 5
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "Refresh interval (seconds)",
+        "description": "How often the RX/TX counters and the top-app list are polled.",
+        "min": 1,
+        "max": 60,
+        "step": 1,
+        "defaultValue": 1
+      },
+      {
+        "key": "horizontalMargin",
+        "type": "number",
+        "label": "Horizontal margin",
+        "description": "Padding on each side of the bar label when the width is auto.",
+        "min": 0,
+        "max": 24,
+        "step": 0.5,
+        "defaultValue": 2
+      },
+      {
+        "key": "fixedWidth",
+        "type": "integer",
+        "label": "Fixed bar width (px)",
+        "description": "0 = pin to the widest plausible reading so the bar never reflows; otherwise an explicit width in pixels.",
+        "min": 0,
+        "max": 400,
+        "step": 2,
+        "defaultValue": 0
+      },
+      {
+        "key": "topAppsCount",
+        "type": "integer",
+        "label": "Top apps shown",
+        "description": "How many network-consuming processes the popup ranks.",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "defaultValue": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Print current RX/TX rates for the active network interface.
+# No argument: human text like "↓1.2 MiB/s ↑3.4 MiB/s".
+# --json: a JSON object with the interface(s), cumulative totals, and rates.
+
+set -euo pipefail
+
+json_mode=0
+if [[ "${1:-}" == "--json" ]]; then json_mode=1; fi
+
+state_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy-bar"
+state_file="$state_dir/network-rate"
+mkdir -p "$state_dir"
+exec 9>"$state_dir/network-rate.lock"
+flock -n 9 || exit 0
+
+interface="$(awk 'NR > 1 && $2 == "00000000" { print $1; exit }' /proc/net/route 2>/dev/null || true)"
+
+# If no IPv4 default route is available, use all active non-loopback devices.
+# This covers IPv6-only setups and links that do not expose a default route.
+if [[ -n "$interface" && -r "/sys/class/net/$interface/statistics/rx_bytes" ]]; then
+  interfaces=("$interface")
+else
+  interfaces=()
+  for interface_path in /sys/class/net/*; do
+    candidate="${interface_path##*/}"
+    [[ "$candidate" != "lo" ]] || continue
+    [[ -r "$interface_path/operstate" ]] || continue
+    state="$(<"$interface_path/operstate")"
+    [[ "$state" == "up" || "$state" == "unknown" ]] || continue
+    interfaces+=("$candidate")
+  done
+  ((${#interfaces[@]} > 0)) || exit 0
+  interface="all"
+fi
+
+rx=0
+tx=0
+for candidate in "${interfaces[@]}"; do
+  [[ -r "/sys/class/net/$candidate/statistics/rx_bytes" ]] || continue
+  rx=$((rx + $(<"/sys/class/net/$candidate/statistics/rx_bytes")))
+  tx=$((tx + $(<"/sys/class/net/$candidate/statistics/tx_bytes")))
+done
+
+now="$(date +%s%N)"
+
+previous_interface=""
+previous_rx=0
+previous_tx=0
+previous_now=0
+if [[ -r "$state_file" ]]; then
+  read -r previous_interface previous_rx previous_tx previous_now < "$state_file" || true
+fi
+printf '%s %s %s %s\n' "$interface" "$rx" "$tx" "$now" > "$state_file"
+
+json_escape() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+human_rate() {
+  awk -v bytes="$1" 'BEGIN {
+    split("B KiB MiB GiB", unit, " ")
+    value = bytes
+    idx = 1
+    while (value >= 1024 && idx < 4) { value /= 1024; idx++ }
+    if (idx == 1) printf "%d %s/s", value, unit[idx]
+    else printf "%.1f %s/s", value, unit[idx]
+  }'
+}
+
+rx_rate=0
+tx_rate=0
+has_sample=0
+if [[ "$previous_interface" == "$interface" && "$previous_now" -gt 0 ]]; then
+  elapsed_ns=$((now - previous_now))
+  if [[ "$elapsed_ns" -gt 0 ]]; then
+    rx_rate=$(( (rx - previous_rx) * 1000000000 / elapsed_ns ))
+    tx_rate=$(( (tx - previous_tx) * 1000000000 / elapsed_ns ))
+    (( rx_rate >= 0 && tx_rate >= 0 )) || { rx_rate=0; tx_rate=0; }
+    has_sample=1
+  fi
+fi
+
+if [[ "$json_mode" == "1" ]]; then
+  interfaces_json=""
+  for candidate in "${interfaces[@]}"; do
+    interfaces_json+="$(printf '"%s",' "$(json_escape "$candidate")")"
+  done
+  interfaces_json="${interfaces_json%,}"
+  printf '{"interface":"%s","interfaces":[%s],"rx":%d,"tx":%d,"rxRate":%d,"txRate":%d}\n' \
+    "$(json_escape "$interface")" "$interfaces_json" "$rx" "$tx" "$rx_rate" "$tx_rate"
+  exit 0
+fi
+
+if (( has_sample )); then
+  printf '↓%s ↑%s\n' "$(human_rate "$rx_rate")" "$(human_rate "$tx_rate")"
+fi
