@@ -129,7 +129,7 @@ Panel {
         // ---------------------------- Top consumers ---------------------
         Text {
           text: "TOP CONSUMERS"
-          color: Qt.darker(root.barForeground, 1.4)
+          color: Qt.darker(root.bar.foreground, 1.4)
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.caption
           font.bold: true
@@ -141,7 +141,7 @@ Panel {
           visible: root.networkProcesses.length === 0
           width: parent.width
           text: "No active connections detected yet."
-          color: Qt.darker(root.barForeground, 1.5)
+          color: Qt.darker(root.bar.foreground, 1.5)
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.bodySmall
           wrapMode: Text.WordWrap
@@ -157,7 +157,7 @@ Panel {
             Text {
               Layout.fillWidth: true
               text: modelData.name + " · " + modelData.pid
-              color: root.barForeground
+              color: root.bar.foreground
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.bodySmall
               elide: Text.ElideRight
@@ -165,7 +165,7 @@ Panel {
 
             Text {
               text: "↓ " + Model.humanRate(modelData.rxRate) + "  ↑ " + Model.humanRate(modelData.txRate)
-              color: Qt.darker(root.barForeground, 1.2)
+              color: Qt.darker(root.bar.foreground, 1.2)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.bodySmall
             }
@@ -173,7 +173,7 @@ Panel {
         }
 
         PanelSeparator {
-          foreground: root.barForeground
+          foreground: root.bar.foreground
         }
 
         // ----------------------------- Hero débit ----------------------
@@ -189,7 +189,7 @@ Panel {
 
             Text {
               text: "NETWORK RATE"
-              color: root.barForeground
+              color: root.bar.foreground
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.title
               font.bold: true
@@ -199,7 +199,7 @@ Panel {
 
             Text {
               text: root.hasData ? "Active link: " + Model.interfaceLabel(netState) : "Waiting for data…"
-              color: Qt.darker(root.barForeground, 1.4)
+              color: Qt.darker(root.bar.foreground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.caption
               font.bold: true
@@ -217,7 +217,7 @@ Panel {
 
             Text {
               text: "↓ " + Model.humanRate(root.netState ? root.netState.rxRate : 0)
-              color: root.barForeground
+              color: root.bar.foreground
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.title
               font.bold: true
@@ -226,7 +226,7 @@ Panel {
 
             Text {
               text: "↑ " + Model.humanRate(root.netState ? root.netState.txRate : 0)
-              color: Qt.darker(root.barForeground, 1.4)
+              color: Qt.darker(root.bar.foreground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.title
               font.bold: true
@@ -236,7 +236,7 @@ Panel {
         }
 
         PanelSeparator {
-          foreground: root.barForeground
+          foreground: root.bar.foreground
         }
 
         // ------------------------------ Détails ------------------------
@@ -262,7 +262,7 @@ Panel {
         Text {
           visible: !root.hasData
           text: "Rates appear after the first sample (poll interval " + root.refreshInterval + "s)."
-          color: Qt.darker(root.barForeground, 1.5)
+          color: Qt.darker(root.bar.foreground, 1.5)
           font.family: root.bar.fontFamily
           font.pixelSize: Style.font.bodySmall
           wrapMode: Text.WordWrap
@@ -273,14 +273,14 @@ Panel {
   }
 
   component InfoLabel: Text {
-    color: root.barForeground
+    color: root.bar.foreground
     opacity: 0.6
     font.family: root.bar.fontFamily
     font.pixelSize: Style.font.bodySmall
   }
 
   component InfoValue: Text {
-    color: root.barForeground
+    color: root.bar.foreground
     font.family: root.bar.fontFamily
     font.pixelSize: Style.font.bodySmall
     Layout.fillWidth: true
