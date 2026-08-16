@@ -20,14 +20,14 @@ Panel {
   property var anchorItem: null
   property var hostWidget: null
 
-  property var state: ({})
+  property var netState: ({})
   property var networkProcesses: []
   property var networkProcessPrev: ({})
 
   readonly property int refreshInterval: Math.max(1, root.setting("refreshIntervalSec", 1))
   readonly property int topAppsCount: Math.max(1, Math.round(Number(root.setting("topAppsCount", 5))))
-  readonly property string rateText: Model.barText(state)
-  readonly property bool hasData: state && state.interface !== undefined && state.interface !== ""
+  readonly property string rateText: Model.barText(netState)
+  readonly property bool hasData: netState && netState.interface !== undefined && netState.interface !== ""
 
   // Résout un chemin vers un fichier du plugin (scripts self-contained).
   function pluginScript(name) {
@@ -45,7 +45,7 @@ Panel {
 
   function updateState(raw) {
     var parsed = Model.parseJson(raw)
-    if (parsed) state = parsed
+    if (parsed) netState = parsed
   }
 
   function handleProcessSample(raw) {
@@ -198,7 +198,7 @@ Panel {
             }
 
             Text {
-              text: root.hasData ? "Active link: " + Model.interfaceLabel(state) : "Waiting for data…"
+              text: root.hasData ? "Active link: " + Model.interfaceLabel(netState) : "Waiting for data…"
               color: Qt.darker(root.barForeground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.caption
@@ -216,7 +216,7 @@ Panel {
             spacing: Style.space(2)
 
             Text {
-              text: "↓ " + Model.humanRate(root.state ? root.state.rxRate : 0)
+              text: "↓ " + Model.humanRate(root.netState ? root.netState.rxRate : 0)
               color: root.barForeground
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.title
@@ -225,7 +225,7 @@ Panel {
             }
 
             Text {
-              text: "↑ " + Model.humanRate(root.state ? root.state.txRate : 0)
+              text: "↑ " + Model.humanRate(root.netState ? root.netState.txRate : 0)
               color: Qt.darker(root.barForeground, 1.4)
               font.family: root.bar.fontFamily
               font.pixelSize: Style.font.title
@@ -247,16 +247,16 @@ Panel {
           rowSpacing: Style.spacing.labelGap
 
           InfoLabel { text: "Interface" }
-          InfoValue { text: Model.interfaceLabel(state) }
+          InfoValue { text: Model.interfaceLabel(netState) }
 
           InfoLabel { text: "Active links" }
-          InfoValue { text: String(Model.activeLinks(state)) }
+          InfoValue { text: String(Model.activeLinks(netState)) }
 
           InfoLabel { text: "Total RX" }
-          InfoValue { text: root.hasData ? Model.formatBytes(state.rx) : "--" }
+          InfoValue { text: root.hasData ? Model.formatBytes(netState.rx) : "--" }
 
           InfoLabel { text: "Total TX" }
-          InfoValue { text: root.hasData ? Model.formatBytes(state.tx) : "--" }
+          InfoValue { text: root.hasData ? Model.formatBytes(netState.tx) : "--" }
         }
 
         Text {
